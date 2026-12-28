@@ -1,39 +1,17 @@
 name: CI
-
 on:
   push:
-    branches: [ "master" ]
-    paths:
-      - grammar.js
-      - src/**
-      - test/**
-      - bindings/**
-      - tree-sitter.json
+    branches: [main]
   pull_request:
-    branches: [ "master" ]
-    paths:
-      - grammar.js
-      - src/**
-      - test/**
-      - bindings/**
-      - tree-sitter.json
-
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: true
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-14]
-
-    steps:
-    - uses: actions/checkout@v4
-    - name: Set up tree-sitter
-      uses: tree-sitter/setup-action/cli@v2
-    - name: Run tests
-      uses: tree-sitter/parser-test-action@v4
-    - name: Parse sample files
-      uses: tree-sitter/parse-action@v4
-      id: parse-files
-      with:
-        files: examples/**
+  grammar:
+    uses: grammar-grove/.github/.github/workflows/grammar-ci.yml@main
+  release:
+    needs: grammar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: grammar-grove/.github/.github/workflows/grammar-release.yml@main
